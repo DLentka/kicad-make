@@ -48,7 +48,9 @@ jobs:
       - name: Install python dependencies
         run: uv sync --group dev
       - name: Get Test Project
-        run: git clone https://github.com/antmicro/askiff .askiff
+        run: |
+          git clone https://github.com/antmicro/askiff .askiff
+          sed -i 's/\.kicad_sym/.kicad_symdir/g' .askiff/test_projects/kicad10/sym-lib-table
       - name: Run tests
         run: uv run pytest  --kicad-version 10 --cov-report term --cov=src
           
