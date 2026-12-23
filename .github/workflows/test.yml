@@ -50,5 +50,5 @@ jobs:
       - name: Get Test Project
         run: git clone https://github.com/antmicro/askiff .askiff
       - name: Run tests
-        run: uv run pytest --cov-report term --cov=src
+        run: uv run pytest  --kicad-version 10 --cov-report term --cov=src
           
