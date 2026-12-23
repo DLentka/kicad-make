@@ -1,4 +1,4 @@
-name: CI
+name: test
 
 concurrency:
   group: ${{ github.repository }}-${{ github.workflow }}-${{ github.ref }}
@@ -15,20 +15,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: false
-      - name: Setup Python
-        uses: actions/setup-python@v4
+          fetch-depth: 1
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.3
         with:
-          python-version: 3.11
-      - name: Install dependencies
-        run: pip install black mypy ruff
+          python-version: "3.13"
+      - name: Install python dependencies
+        run: uv sync --group dev
       - name: Run Black
-        run: black --check src
+        run: uv run black --check src
       - name: Run mypy
-        run: mypy .
+        run: uv run mypy .
       - name: Run ruff
-        run: ruff check .
-
+        run: uv run ruff check .
   tests:
     runs-on: ubuntu-latest
     needs:
@@ -36,16 +35,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
           fetch-depth: 1
-      - name: Install dependencies
+      - name: Install system dependencies
         run: |
-          sudo apt-get update
-          pip install --upgrade pip
-          pip install ".[dev]"
-          sudo add-apt-repository --yes ppa:kicad/kicad-9.0-releases
+          sudo add-apt-repository --yes ppa:kicad/kicad-10.0-releases
           sudo apt-get update
           sudo apt-get install -y kicad kicad-symbols kicad-footprints
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.3
+        with:
+          python-version: "3.13"
+      - name: Install python dependencies
+        run: uv sync --group dev
+      - name: Get Test Project
+        run: git clone https://github.com/antmicro/askiff .askiff
       - name: Run tests
-        run: |
-          pytest --cov-report term --cov=src
+        run: uv run pytest --cov-report term --cov=src
+          
